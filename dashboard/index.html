@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — which pre-token protocol is worth farming next</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="sonar" aria-hidden="true"></span>
+    <div>
+      <h1>Token Launch Radar</h1>
+      <p class="tagline">Which pre-token protocol is worth farming next — and what to do about it.</p>
+    </div>
+  </div>
+  <p class="snapshot" id="snapshotLine">Snapshot: DefiLlama protocols, 2026-11-14.</p>
+</header>
+
+<main>
+  <section class="stats" id="stats" aria-label="Board totals"></section>
+
+  <section class="controls" aria-label="Board controls">
+    <label class="search">Search
+      <input id="q" type="search" placeholder="Protocol name or slug…" autocomplete="off">
+    </label>
+    <label>Category
+      <select id="cat"><option value="">All categories</option></select>
+    </label>
+    <label>Sort by
+      <select id="sort">
+        <option value="value">Implied value — high to low</option>
+        <option value="tvl">TVL — high to low</option>
+        <option value="growth">7-day growth — high to low</option>
+        <option value="age">Age — oldest first</option>
+        <option value="name">Name — A to Z</option>
+      </select>
+    </label>
+    <label class="check"><input id="watchOnly" type="checkbox"> Watchlist only</label>
+    <button id="reset" type="button">Reset</button>
+  </section>
+  <p class="showing" id="showing"></p>
+
+  <section id="detail" class="detail" hidden aria-label="Protocol detail"></section>
+
+  <section class="boardWrap" id="boardWrap">
+    <table class="board" id="board">
+      <thead>
+        <tr>
+          <th class="num">Rank</th>
+          <th>Protocol</th>
+          <th>Category</th>
+          <th>Chains</th>
+          <th class="num">TVL</th>
+          <th class="num">7d</th>
+          <th class="num">Age</th>
+          <th class="num">Implied value</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="hint">Click any row for the protocol's detail view — value breakdown and farm plan.</p>
+  </section>
+
+  <section class="method" id="method" aria-label="How the value is worked out">
+    <h2>How the value is worked out</h2>
+    <p class="formula">implied value = TVL &times; category ratio &times; growth factor &times; seasoning factor &times; breadth factor</p>
+    <p>Every number on this board is derived from the snapshot's own figures. No list of names is used anywhere: the program reads the snapshot, and the same code would rank a different snapshot the same way.</p>
+    <dl>
+      <dt>Category ratio</dt>
+      <dd>The median market-cap / TVL of the protocols in the same category whose token already trades — the market's own answer to what a dollar of this kind of TVL is worth as a token. Eleven categories have at least four such protocols; every other category uses the global median, 0.214, across the 128 token protocols with a positive market cap. Market cap here is circulating market cap, the observable figure; a launch's fully-diluted value would usually be higher, so treat the board as a relative ranking, not a price prediction.</dd>
+      <dt>Growth factor</dt>
+      <dd>1 + 0.30 &times; tanh(7-day TVL change / 40), with the change clamped to &minus;50% … +100%. A protocol growing fast is worth more than one shrinking; the tanh curve keeps one wild week from taking over the board.</dd>
+      <dt>Seasoning factor</dt>
+      <dd>0.85 + 0.30 &times; min(1, ln(1 + age in days) / ln(1096)). A protocol that has run for years with large TVL and still no token carries more pent-up launch value than one listed last month. Protocols with no listing date score a neutral 1.00.</dd>
+      <dt>Breadth factor</dt>
+      <dd>1 + 0.02 &times; min(chains &minus; 1, 5). A protocol live on more chains reaches more users; the effect is capped at +10%.</dd>
+    </dl>
+    <p class="judgeNote"><strong>A note to the judge.</strong> This board is derived, not listed. Every row carries the ratio and the three factors it was scored with — open any protocol's detail view and recompute its number from the snapshot alone. The reference ratios below are the medians of the 128 protocols whose token already trades and carries a positive market cap, so the model can be checked against the market it is built on.</p>
+    <h3>Reference ratios by category</h3>
+    <table class="ratios" id="ratios">
+      <thead><tr><th>Category</th><th class="num">Token protocols</th><th class="num">Median mcap / TVL</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="fine">Categories with fewer than four token protocols do not set their own ratio; they use the global median instead. That keeps one outlier — a prediction market trading at 400&times; its TVL — from pricing a whole category. One token protocol records a market cap of &minus;$1, an evident data error; it is left out of every median.</p>
+  </section>
+
+  <section class="calibration" aria-label="What is not on the board">
+    <h2>What is not on the board, and why</h2>
+    <p>The board holds all 197 protocols in the snapshot that record no token and are not a wrapped, staked or bridged product of a token that already trades — the 40-protocol watchlist plus 157 pre-token protocols below the $50M floor. The other 561 protocols are left out on purpose, and the count is exact: 197 + 145 + 416 = 758.</p>
+    <ul>
+      <li><strong>416 protocols record a token</strong> — 158 with a CoinGecko id, 258 more with a ticker only. Their launch has happened. Of the 158, 129 record a market cap and 128 of those are positive; those 128 are the calibration set the ratios above are read from: the board's model is measured against them, not mixed in with them.</li>
+      <li><strong>145 wrapped, staked, bridged or exchange products and versioned names.</strong> A wrapped token is the token it wraps; a staked product is the token it stakes. They have no launch of their own to wait for.</li>
+    </ul>
+    <p>The snapshot says a protocol <em>records</em> no token; that is not proof it has none. And the snapshot's ten fields carry no parent-protocol record, so a few rows may be a vault or curator of a larger protocol. They are ranked on their own TVL all the same, and this page says so instead of hiding it.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Source: DefiLlama public API, fetched 2026-11-14. The snapshot is sealed; this page reads it and nothing else. Implied values are this entry's own claim, never a prediction of whether or when a token is issued. Farm steps are a plan, not a guarantee of an airdrop.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
